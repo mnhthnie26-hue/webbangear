@@ -1,0 +1,25 @@
+spring:
+  # Cấu hình Database
+  datasource:
+    url: "jdbc:mysql://localhost:3306/gearshop_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true"
+    username: root
+    password: ""
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  # Cấu hình JPA / Hibernate
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      # Bọc trong ngoặc kép để fix cảnh báo vàng của VS Code
+      "hibernate.format_sql": true
+      "hibernate.dialect": org.hibernate.dialect.MySQLDialect
+
+  # Cấu hình Web (Fix lỗi đỏ Deprecated của VS Code)
+  web:
+    error:
+      include-message: always
+
+server:
+  port: 8080

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Sản phẩm - GearShop</title>
+
+    <style>
+        :root {
+            --primary: #ff416c;
+            --dark-bg: #0d0f14;
+            --card-bg: #171923;
+            --border: #2b2f3a;
+            --text-muted: #9ca3af;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--dark-bg);
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        .shop-page {
+            max-width: 1180px;
+            min-height: 650px;
+            margin: 0 auto;
+            padding: 42px 24px 80px;
+        }
+
+        .shop-title {
+            font-size: 28px;
+            font-weight: 900;
+            text-transform: uppercase;
+            border-left: 5px solid var(--primary);
+            padding-left: 14px;
+            margin-bottom: 8px;
+        }
+
+        .shop-subtitle {
+            color: var(--text-muted);
+            margin-bottom: 26px;
+        }
+
+        .filter-box {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .filter-box input {
+            flex: 1;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 1px solid #3a3f4b;
+            background: #10131b;
+            color: white;
+            outline: none;
+        }
+
+        .filter-box button {
+            border: none;
+            border-radius: 12px;
+            padding: 0 22px;
+            background: var(--primary);
+            color: white;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 22px;
+        }
+
+        .product-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: 0.2s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+        }
+
+        .product-img {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            background: #0d0f14;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .product-body {
+            padding: 18px;
+        }
+
+        .product-category {
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .product-name {
+            font-size: 18px;
+            font-weight: 900;
+            min-height: 46px;
+            line-height: 1.35;
+            margin-bottom: 12px;
+        }
+
+        .product-price {
+            color: var(--primary);
+            font-size: 20px;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .product-stock {
+            color: #cbd5e1;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            flex: 1;
+            border: none;
+            border-radius: 10px;
+            padding: 11px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-detail {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-cart {
+            background: transparent;
+            color: white;
+            border: 1px solid #444;
+        }
+
+        .btn:hover {
+            filter: brightness(1.08);
+        }
+
+        .empty-box {
+            background: var(--card-bg);
+            border: 1px dashed #444;
+            border-radius: 16px;
+            padding: 50px;
+            text-align: center;
+            color: var(--text-muted);
+            grid-column: 1 / -1;
+        }
+
+        .toast {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 9999;
+            min-width: 280px;
+            max-width: 430px;
+            background: #111827;
+            border: 1px solid #374151;
+            border-left: 5px solid var(--primary);
+            color: white;
+            padding: 15px 18px;
+            border-radius: 12px;
+            box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+            display: none;
+            line-height: 1.5;
+            font-weight: 700;
+        }
+
+        .toast.show {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div id="toast" class="toast"></div>
+
+<main class="shop-page">
+    <h1 id="pageTitle" class="shop-title">Sản phẩm</h1>
+    <p id="pageSubtitle" class="shop-subtitle">Đang tải sản phẩm...</p>
+
+    <div class="filter-box">
+        <input id="keywordInput" type="text" placeholder="Tìm trong danh mục này...">
+        <button onclick="loadProducts()">Tìm kiếm</button>
+    </div>
+
+    <section id="productGrid" class="product-grid">
+        <div class="empty-box">Đang tải sản phẩm...</div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/navbar :: footer}"></div>
+
+<script>
+    function getParam(name) {
+        const params = new URLSearchParams(window.location.search);
+        return params.get(name);
+    }
+
+    function getCurrentUserId() {
+        return localStorage.getItem('userId') || '1';
+    }
+
+    function formatMoney(value) {
+        return Number(value || 0).toLocaleString('vi-VN') + ' đ';
+    }
+
+    function showToast(message) {
+        const toast = document.getElementById('toast');
+
+        toast.textContent = message;
+        toast.classList.add('show');
+
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 2500);
+    }
+
+    function getTypeInfo(type) {
+        switch ((type || '').toLowerCase()) {
+            case 'gaming':
+                return {
+                    title: 'Gaming Gear',
+                    subtitle: 'Chuột, bàn phím, tai nghe và phụ kiện dành cho game thủ.'
+                };
+
+            case 'office':
+                return {
+                    title: 'Office Gear',
+                    subtitle: 'Thiết bị văn phòng: bàn phím, chuột, tai nghe, màn hình phục vụ học tập và làm việc.'
+                };
+
+            case 'used':
+                return {
+                    title: 'Sản phẩm 2N',
+                    subtitle: 'Sản phẩm cũ đã qua sử dụng, giá tốt, phù hợp tiết kiệm chi phí.'
+                };
+
+            default:
+                return {
+                    title: 'Tất cả sản phẩm',
+                    subtitle: 'Danh sách sản phẩm hiện có tại GearShop.'
+                };
+        }
+    }
+
+    async function loadProducts() {
+        const type = getParam('type') || 'all';
+        const keyword = document.getElementById('keywordInput').value.trim();
+        const grid = document.getElementById('productGrid');
+        const info = getTypeInfo(type);
+
+        document.getElementById('pageTitle').textContent = info.title;
+        document.getElementById('pageSubtitle').textContent = info.subtitle;
+
+        grid.innerHTML = '<div class="empty-box">Đang tải sản phẩm...</div>';
+
+        let url = '';
+
+        if (type === 'all') {
+            url = '/api/products';
+        } else {
+            url = '/api/products/type/' + type;
+        }
+
+        if (keyword) {
+            url += '?keyword=' + encodeURIComponent(keyword);
+        }
+
+        try {
+            const response = await fetch(url);
+
+            if (!response.ok) {
+                const text = await response.text();
+                throw new Error(text || 'Không tải được sản phẩm');
+            }
+
+            const products = await response.json();
+
+            if (!products || products.length === 0) {
+                grid.innerHTML = '<div class="empty-box">Không có sản phẩm nào trong mục này.</div>';
+                return;
+            }
+
+            grid.innerHTML = products.map(product => `
+                <article class="product-card">
+                    <img
+                        class="product-img"
+                        src="${product.imageUrl || '/images/no-image.png'}"
+                        alt="${product.name || 'Sản phẩm'}"
+                        onerror="this.src='https://via.placeholder.com/300x220?text=GEARSHOP'"
+                    >
+
+                    <div class="product-body">
+                        <div class="product-category">${product.categoryName || 'GearShop'}</div>
+
+                        <div class="product-name">${product.name || 'Chưa có tên'}</div>
+
+                        <div class="product-price">${formatMoney(product.price)}</div>
+
+                        <div class="product-stock">
+                            Kho còn: ${product.stockQuantity || 0} sản phẩm
+                        </div>
+
+                        <div class="card-actions">
+                            <button class="btn btn-detail" onclick="location.href='/detail?id=${product.id}'">
+                                Chi tiết
+                            </button>
+
+                            <button class="btn btn-cart" onclick="addToCart(${product.id})">
+                                Thêm
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+
+        } catch (error) {
+            console.error(error);
+            grid.innerHTML = `<div class="empty-box">Lỗi: ${error.message}</div>`;
+        }
+    }
+
+    async function addToCart(productId) {
+        const userId = getCurrentUserId();
+
+        try {
+            const response = await fetch('/api/cart/add', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    userId: Number(userId),
+                    productId: Number(productId),
+                    quantity: 1
+                })
+            });
+
+            const text = await response.text();
+
+            if (!response.ok) {
+                throw new Error(text || 'Không thêm được vào giỏ hàng');
+            }
+
+            showToast('Đã thêm sản phẩm vào giỏ hàng!');
+
+            if (typeof updateCartCount === 'function') {
+                updateCartCount();
+            }
+
+        } catch (error) {
+            console.error(error);
+            showToast('Lỗi: ' + error.message);
+        }
+    }
+
+    document.getElementById('keywordInput').addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') {
+            loadProducts();
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', loadProducts);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${product.name} + ' - GearShop'">Chi tiết sản phẩm</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <script th:src="@{/js/api-client.js}" src="/js/api-client.js"></script>
+
+    <style>
+        .detail-page {
+            max-width: 1200px;
+            margin: 55px auto;
+            padding: 0 20px;
+        }
+
+        .breadcrumb {
+            color: var(--text-muted);
+            margin-bottom: 18px;
+            font-size: 14px;
+        }
+
+        .breadcrumb a {
+            color: var(--text-muted);
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            color: #ff416c;
+        }
+
+        .detail-box {
+            display: grid;
+            grid-template-columns: 48% 52%;
+            gap: 32px;
+            background: var(--card-bg);
+            padding: 36px;
+            border-radius: 22px;
+            border: 1px solid #333;
+        }
+
+        .detail-image-wrap {
+            background: #090d14;
+            border: 1px solid #333;
+            border-radius: 18px;
+            padding: 26px;
+            min-height: 430px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .detail-image {
+            max-width: 100%;
+            max-height: 410px;
+            object-fit: contain;
+            border-radius: 14px;
+        }
+
+        .detail-info h1 {
+            font-size: 34px;
+            line-height: 1.3;
+            margin: 0 0 12px;
+            color: white;
+        }
+
+        .product-meta {
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .status {
+            color: #2ecc71;
+            font-weight: 900;
+            margin-bottom: 18px;
+        }
+
+        .price-box {
+            background: #090d14;
+            border: 1px dashed #333;
+            border-radius: 16px;
+            padding: 22px;
+            margin: 22px 0;
+        }
+
+        .price-label {
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .detail-price {
+            color: #ff416c;
+            font-size: 42px;
+            font-weight: 900;
+            margin: 0;
+        }
+
+        .policy-list {
+            list-style: none;
+            padding: 0;
+            margin: 20px 0;
+            color: #dbe4ff;
+        }
+
+        .policy-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid #333;
+        }
+
+        .buy-row {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        .qty-box {
+            display: flex;
+            align-items: center;
+            border: 1px solid #333;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #090d14;
+        }
+
+        .qty-box button {
+            width: 42px;
+            height: 46px;
+            border: none;
+            background: #202638;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .qty-box button:hover {
+            background: #2f3a55;
+        }
+
+        .qty-box input {
+            width: 58px;
+            height: 46px;
+            text-align: center;
+            border: none;
+            background: transparent;
+            color: white;
+            font-weight: 900;
+            outline: none;
+        }
+
+        .btn-add {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 15px 24px;
+            border-radius: 13px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .btn-buy {
+            background: #ff416c;
+            color: white;
+            border: none;
+            padding: 15px 24px;
+            border-radius: 13px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .btn-add:hover,
+        .btn-buy:hover {
+            filter: brightness(1.08);
+        }
+
+        .desc-box {
+            margin-top: 28px;
+            background: var(--card-bg);
+            border: 1px solid #333;
+            border-radius: 22px;
+            padding: 30px;
+        }
+
+        .desc-box h2 {
+            margin-top: 0;
+            color: #ff416c;
+            border-left: 5px solid #ff416c;
+            padding-left: 12px;
+        }
+
+        .desc-content {
+            color: #dbe4ff;
+            line-height: 1.8;
+            white-space: pre-wrap;
+        }
+
+        .detail-toast {
+            position: fixed;
+            top: 115px;
+            right: 25px;
+            background: #161b27;
+            border: 1px solid #30384d;
+            border-left: 5px solid #ff416c;
+            color: #fff;
+            padding: 14px 18px;
+            border-radius: 12px;
+            z-index: 9999;
+            max-width: 380px;
+            font-weight: 800;
+            display: none;
+        }
+
+        .detail-toast.show {
+            display: block;
+        }
+
+        @media (max-width: 900px) {
+            .detail-box {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div id="detailToast" class="detail-toast"></div>
+
+<div class="detail-page">
+    <div class="breadcrumb">
+        <a href="/index">Trang chủ</a>
+        /
+        <span th:if="${product.category != null && product.category.parent != null}"
+              th:text="${product.category.parent.name}">
+            Nhóm
+        </span>
+        /
+        <span th:if="${product.category != null}" th:text="${product.category.name}">
+            Loại
+        </span>
+    </div>
+
+    <div class="detail-box">
+        <div class="detail-image-wrap">
+            <img class="detail-image"
+                 th:src="${product.imageUrl != null ? product.imageUrl : 'https://via.placeholder.com/500x500?text=GearShop'}"
+                 onerror="this.src='https://via.placeholder.com/500x500?text=GearShop'">
+        </div>
+
+        <div class="detail-info">
+            <h1 th:text="${product.name}">Tên sản phẩm</h1>
+
+            <div class="product-meta">
+                Mã sản phẩm:
+                <b th:text="'SP-' + ${product.id}">SP-1</b>
+            </div>
+
+            <div class="status">
+                ✓ Tình trạng:
+                <span th:if="${product.stockQuantity > 0}">Còn hàng</span>
+                <span th:if="${product.stockQuantity <= 0}" style="color:#ef4444;">Hết hàng</span>
+            </div>
+
+            <div class="price-box">
+                <div class="price-label">Giá bán</div>
+                <p class="detail-price"
+                   th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                    0 đ
+                </p>
+
+                <div style="color:#aeb8d0; margin-top:10px;">
+                    Kho còn:
+                    <b th:text="${product.stockQuantity}">0</b>
+                    sản phẩm
+                </div>
+            </div>
+
+            <ul class="policy-list">
+                <li>✅ Hàng chính hãng GearShop</li>
+                <li>✅ Hỗ trợ thanh toán khi nhận hàng hoặc chuyển khoản</li>
+                <li>✅ Giao hàng nhanh khu vực TP.HCM</li>
+                <li>✅ Bảo hành theo chính sách cửa hàng</li>
+            </ul>
+
+            <input type="hidden" id="productStockValue" th:value="${product.stockQuantity}">
+
+            <div class="buy-row">
+                <div class="qty-box">
+                    <button type="button" onclick="changeQty(-1)">−</button>
+                    <input id="quantity" value="1" readonly>
+                    <button type="button" onclick="changeQty(1)">+</button>
+                </div>
+
+                <button type="button" class="btn-add" th:onclick="|addToCart(${product.id})|">
+                    Thêm vào giỏ
+                </button>
+
+                <button type="button" class="btn-buy" th:onclick="|buyNow(${product.id})|">
+                    Mua ngay
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="desc-box">
+        <h2>Mô tả sản phẩm</h2>
+        <div class="desc-content"
+             th:text="${product.description != null ? product.description : 'Sản phẩm chưa có mô tả.'}">
+            Mô tả sản phẩm
+        </div>
+    </div>
+</div>
+
+<script>
+    function showDetailToast(message, type = "info") {
+        const toast = document.getElementById("detailToast");
+        if (!toast) {
+            alert(message);
+            return;
+        }
+
+        toast.textContent = message;
+        toast.style.borderLeftColor =
+            type === "success" ? "#22c55e" :
+            type === "error" ? "#ef4444" :
+            type === "warning" ? "#f59e0b" :
+            "#ff416c";
+
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function readJsonLocalStorage(key) {
+        try {
+            return JSON.parse(localStorage.getItem(key) || "{}");
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function getDetailUserId() {
+        const directUserId =
+            localStorage.getItem("userId") ||
+            localStorage.getItem("currentUserId");
+
+        if (directUserId) return directUserId;
+
+        const currentUser = readJsonLocalStorage("currentUser");
+        if (currentUser.id || currentUser.userId) {
+            return currentUser.id || currentUser.userId;
+        }
+
+        const loginData = readJsonLocalStorage("loginData");
+        if (loginData.id || loginData.userId || (loginData.user && loginData.user.id)) {
+            return loginData.id || loginData.userId || loginData.user.id;
+        }
+
+        return null;
+    }
+
+    function requireDetailLogin() {
+        const userId = getDetailUserId();
+
+        if (!userId) {
+            showDetailToast("Bạn cần đăng nhập trước nha!", "warning");
+            setTimeout(() => window.location.href = "/login", 800);
+            return false;
+        }
+
+        return true;
+    }
+
+    function changeQty(delta) {
+        const input = document.getElementById("quantity");
+        let value = Number(input.value || 1);
+        const maxStock = Number(document.getElementById("productStockValue")?.value || 9999);
+
+        value += delta;
+
+        if (value < 1) value = 1;
+
+        if (value > maxStock) {
+            value = maxStock;
+            showDetailToast("Số lượng không được vượt quá tồn kho!", "warning");
+        }
+
+        input.value = value;
+    }
+
+    async function addToCart(productId) {
+        if (!requireDetailLogin()) return false;
+
+        const userId = getDetailUserId();
+        const quantity = Number(document.getElementById("quantity").value || 1);
+
+        try {
+            const response = await fetch("/api/cart/add", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    userId: Number(userId),
+                    productId: Number(productId),
+                    quantity: quantity
+                })
+            });
+
+            const text = await response.text();
+
+            if (!response.ok) {
+                throw new Error(text || "Không thêm được vào giỏ hàng");
+            }
+
+            showDetailToast("Đã thêm sản phẩm vào giỏ hàng!", "success");
+
+            if (typeof updateCartCount === "function") {
+                updateCartCount();
+            }
+
+            return true;
+
+        } catch (error) {
+            console.error(error);
+            showDetailToast("Không thể thêm vào giỏ: " + error.message, "error");
+            return false;
+        }
+    }
+
+    async function buyNow(productId) {
+        const ok = await addToCart(productId);
+
+        if (ok) {
+            window.location.href = "/cart";
+        }
+    }
+</script>
+</body>
+</html>

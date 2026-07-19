@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Thanh toán - GearShop</title>
+
+    <style>
+        :root {
+            --primary: #ff416c;
+            --dark-bg: #0d0f14;
+            --card-bg: #171923;
+            --box-bg: #10131b;
+            --muted: #9ca3af;
+            --border: #2b2f3a;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--dark-bg);
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        .checkout-page {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 42px 24px 80px;
+            min-height: 620px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 900;
+            text-transform: uppercase;
+            border-left: 5px solid var(--primary);
+            padding-left: 14px;
+            margin-bottom: 28px;
+        }
+
+        .checkout-grid {
+            display: grid;
+            grid-template-columns: 1.25fr 0.85fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        .checkout-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 28px;
+        }
+
+        .checkout-card h2 {
+            margin: 0 0 22px;
+            color: var(--primary);
+            font-size: 22px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #d1d5db;
+            font-weight: 800;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 14px 15px;
+            border-radius: 12px;
+            border: 1px solid #3a3f4b;
+            background: #0d0f14;
+            color: white;
+            outline: none;
+            font-size: 15px;
+        }
+
+        .form-group textarea {
+            min-height: 105px;
+            resize: vertical;
+            line-height: 1.5;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255, 65, 108, 0.12);
+        }
+
+        .qr-box {
+            display: none;
+            margin-top: 18px;
+            background: var(--box-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+            text-align: center;
+        }
+
+        .qr-box.show {
+            display: block;
+        }
+
+        .qr-box h3 {
+            margin: 0 0 16px;
+            color: var(--primary);
+            font-size: 20px;
+        }
+
+        .qr-img {
+            width: 310px;
+            max-width: 100%;
+            border-radius: 18px;
+            background: white;
+            padding: 10px;
+            margin-bottom: 16px;
+        }
+
+        .bank-info {
+            color: #d1d5db;
+            line-height: 1.8;
+            font-size: 14px;
+        }
+
+        .bank-info b {
+            color: white;
+        }
+
+        .order-items {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .order-item {
+            display: grid;
+            grid-template-columns: 70px 1fr;
+            gap: 14px;
+            align-items: center;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .order-img {
+            width: 70px;
+            height: 64px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 1px solid #333;
+            background: #0d0f14;
+        }
+
+        .order-name {
+            font-weight: 900;
+            margin-bottom: 6px;
+            line-height: 1.35;
+        }
+
+        .order-meta {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .order-price {
+            color: var(--primary);
+            font-weight: 900;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            color: #d1d5db;
+            margin: 14px 0;
+        }
+
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid var(--border);
+            padding-top: 18px;
+            margin-top: 18px;
+            font-size: 21px;
+            font-weight: 900;
+        }
+
+        .summary-total span:last-child {
+            color: var(--primary);
+        }
+
+        .btn {
+            width: 100%;
+            border: none;
+            border-radius: 12px;
+            padding: 15px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 15px;
+        }
+
+        .btn:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            margin-top: 22px;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid #444;
+            color: white;
+            margin-top: 12px;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .empty-box {
+            background: var(--box-bg);
+            border: 1px dashed #444;
+            border-radius: 16px;
+            padding: 34px;
+            text-align: center;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .toast {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 9999;
+            min-width: 300px;
+            max-width: 430px;
+            background: #111827;
+            border: 1px solid #374151;
+            border-left: 5px solid var(--primary);
+            color: white;
+            padding: 15px 18px;
+            border-radius: 12px;
+            box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+            display: none;
+            line-height: 1.5;
+            font-weight: 700;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        .toast.success {
+            border-left-color: var(--success);
+        }
+
+        .toast.error {
+            border-left-color: var(--danger);
+        }
+
+        .toast.warning {
+            border-left-color: var(--warning);
+        }
+
+        @media (max-width: 900px) {
+            .checkout-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .bank-modal-layer {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    z-index: 9998;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.bank-modal-layer.show {
+    display: flex;
+}
+
+.bank-modal-box {
+    width: 100%;
+    max-width: 460px;
+    max-height: 92vh;
+    overflow-y: auto;
+    background: #171923;
+    border: 1px solid #2b2f3a;
+    border-radius: 20px;
+    padding: 26px;
+    position: relative;
+    text-align: center;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+}
+
+.bank-close-btn {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: #252936;
+    color: white;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.bank-modal-box h2 {
+    color: #ff416c;
+    margin: 10px 0 12px;
+}
+
+.bank-note {
+    color: #cbd5e1;
+    line-height: 1.6;
+    font-size: 14px;
+    margin-bottom: 16px;
+}
+
+.bank-qr-img {
+    width: 310px;
+    max-width: 100%;
+    background: white;
+    padding: 10px;
+    border-radius: 18px;
+    margin-bottom: 16px;
+}
+
+.bank-error {
+    background: #10131b;
+    border: 1px dashed #555;
+    color: #cbd5e1;
+    padding: 18px;
+    border-radius: 14px;
+    line-height: 1.6;
+    margin-bottom: 16px;
+}
+
+.bank-info {
+    text-align: left;
+    background: #10131b;
+    border: 1px solid #2b2f3a;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 18px;
+}
+
+.bank-info p {
+    margin: 8px 0;
+    color: #cbd5e1;
+}
+
+.bank-info b {
+    color: white;
+}
+
+.bank-paid-btn {
+    width: 100%;
+    border: none;
+    background: #ff416c;
+    color: white;
+    padding: 14px;
+    border-radius: 12px;
+    font-weight: 900;
+    cursor: pointer;
+    margin-bottom: 10px;
+}
+
+.bank-cancel-btn {
+    width: 100%;
+    border: 1px solid #444;
+    background: transparent;
+    color: white;
+    padding: 13px;
+    border-radius: 12px;
+    font-weight: 900;
+    cursor: pointer;
+}
+
+.bank-paid-btn:hover,
+.bank-cancel-btn:hover,
+.bank-close-btn:hover {
+    filter: brightness(1.08);
+}
+.bank-modal-layer {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    z-index: 99999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.bank-modal-layer.show {
+    display: flex;
+}
+
+.bank-modal-box {
+    width: 100%;
+    max-width: 460px;
+    max-height: 92vh;
+    overflow-y: auto;
+    background: #171923;
+    border: 1px solid #2b2f3a;
+    border-radius: 20px;
+    padding: 26px;
+    position: relative;
+    text-align: center;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+}
+
+.bank-close-btn {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: #252936;
+    color: white;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.bank-modal-box h2 {
+    color: #ff416c;
+    margin: 10px 0 12px;
+}
+
+.bank-note {
+    color: #cbd5e1;
+    line-height: 1.6;
+    font-size: 14px;
+    margin-bottom: 16px;
+}
+
+.bank-qr-img {
+    width: 310px;
+    max-width: 100%;
+    background: white;
+    padding: 10px;
+    border-radius: 18px;
+    margin-bottom: 16px;
+}
+
+.bank-error {
+    background: #10131b;
+    border: 1px dashed #555;
+    color: #cbd5e1;
+    padding: 18px;
+    border-radius: 14px;
+    line-height: 1.6;
+    margin-bottom: 16px;
+}
+
+.bank-info {
+    text-align: left;
+    background: #10131b;
+    border: 1px solid #2b2f3a;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 18px;
+}
+
+.bank-info p {
+    margin: 8px 0;
+    color: #cbd5e1;
+}
+
+.bank-info b {
+    color: white;
+}
+
+.bank-paid-btn {
+    width: 100%;
+    border: none;
+    background: #ff416c;
+    color: white;
+    padding: 14px;
+    border-radius: 12px;
+    font-weight: 900;
+    cursor: pointer;
+    margin-bottom: 10px;
+}
+
+.bank-cancel-btn {
+    width: 100%;
+    border: 1px solid #444;
+    background: transparent;
+    color: white;
+    padding: 13px;
+    border-radius: 12px;
+    font-weight: 900;
+    cursor: pointer;
+}
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div id="checkoutToast" class="toast"></div>
+
+<main class="checkout-page">
+    <h1 class="page-title">Thanh toán</h1>
+
+    <div class="checkout-grid">
+        <section class="checkout-card">
+            <h2>📍 Thông tin nhận hàng</h2>
+
+            <div class="form-group">
+                <label>Họ tên người nhận</label>
+                <input type="text" id="receiverName" placeholder="Ví dụ: Nguyễn Văn A">
+            </div>
+
+            <div class="form-group">
+                <label>Số điện thoại</label>
+                <input type="text" id="phone" placeholder="Ví dụ: 0987654321">
+            </div>
+
+            <div class="form-group">
+                <label>Địa chỉ giao hàng</label>
+                <textarea id="address" placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Phương thức thanh toán</label>
+            <select id="paymentMethod">
+                <option value="COD">Thanh toán khi nhận hàng</option>
+                <option value="BANK">Chuyển khoản ngân hàng</option>
+            </select>
+            </div>
+
+            <div id="qrBox" class="qr-box">
+                <h3>Quét mã chuyển khoản</h3>
+
+                <img
+                    src="/images/qr-techcombank.jpg"
+                    alt="QR chuyển khoản Techcombank"
+                    class="qr-img"
+                    onerror="this.style.display='none'; document.getElementById('qrError').style.display='block';"
+                >
+
+                <div id="qrError" class="empty-box" style="display:none;">
+                    Chưa tìm thấy ảnh QR.
+                    <br>
+                    Hãy lưu ảnh vào:
+                    <br>
+                    <b>src/main/resources/static/images/qr-techcombank.jpg</b>
+                </div>
+
+                <div class="bank-info">
+                    Ngân hàng: <b>Techcombank</b><br>
+                    Chủ tài khoản: <b>NGUYEN VO THIEN MINH</b><br>
+                    Số tài khoản: <b>1903 8777 3590 19</b><br>
+                    Nội dung chuyển khoản:
+                    <b id="transferContent">GEARSHOP</b>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-top:18px;">
+                <label>Mã giảm giá</label>
+                <input type="text" id="voucherCode" placeholder="Nhập mã giảm giá nếu có">
+            </div>
+        </section>
+
+        <aside class="checkout-card">
+            <h2>🛒 Đơn hàng của bạn</h2>
+
+            <div id="checkoutItems" class="order-items">
+                <div class="empty-box">Đang tải giỏ hàng...</div>
+            </div>
+
+            <div class="summary-row">
+                <span>Số sản phẩm</span>
+                <span id="summaryCount">0</span>
+            </div>
+
+            <div class="summary-row">
+                <span>Tạm tính</span>
+                <span id="summarySubtotal">0 đ</span>
+            </div>
+
+            <div class="summary-total">
+                <span>Tổng cộng</span>
+                <span id="summaryTotal">0 đ</span>
+            </div>
+
+            <button id="orderBtn" class="btn btn-primary" onclick="placeOrder()">
+                Đặt hàng
+            </button>
+
+            <button class="btn btn-secondary" onclick="location.href='/cart'">
+                Quay lại giỏ hàng
+            </button>
+        </aside>
+    </div>
+</main>
+
+<script>
+    let currentCart = null;
+    let pendingOrderRequest = null;
+
+    function getCurrentUserId() {
+        return localStorage.getItem('userId') || '1';
+    }
+
+    function formatMoney(value) {
+        return Number(value || 0).toLocaleString('vi-VN') + ' đ';
+    }
+
+    function showToast(message, type = 'success') {
+        const toast = document.getElementById('checkoutToast');
+
+        toast.textContent = message;
+        toast.className = 'toast show ' + type;
+
+        setTimeout(() => {
+            toast.className = 'toast';
+        }, 3200);
+    }
+
+    function getItemImage(item) {
+        return item.imageUrl || '/images/no-image.png';
+    }
+
+    async function loadCheckoutCart() {
+        const userId = getCurrentUserId();
+        const itemsEl = document.getElementById('checkoutItems');
+        const countEl = document.getElementById('summaryCount');
+        const subtotalEl = document.getElementById('summarySubtotal');
+        const totalEl = document.getElementById('summaryTotal');
+        const orderBtn = document.getElementById('orderBtn');
+
+        try {
+            const response = await fetch('/api/cart/' + userId);
+
+            if (!response.ok) {
+                throw new Error('Không tải được giỏ hàng');
+            }
+
+            const cart = await response.json();
+            currentCart = cart;
+
+            if (!cart.items || cart.items.length === 0) {
+                itemsEl.innerHTML = `
+                    <div class="empty-box">
+                        Giỏ hàng của bạn đang trống.
+                        <br><br>
+                        <button class="btn btn-primary" onclick="location.href='/index'">
+                            Mua hàng ngay
+                        </button>
+                    </div>
+                `;
+
+                countEl.textContent = '0';
+                subtotalEl.textContent = '0 đ';
+                totalEl.textContent = '0 đ';
+                orderBtn.disabled = true;
+                return;
+            }
+
+            itemsEl.innerHTML = cart.items.map(item => `
+                <div class="order-item">
+                    <img
+                        class="order-img"
+                        src="${getItemImage(item)}"
+                        alt="${item.productName || 'Sản phẩm'}"
+                        onerror="this.src='https://via.placeholder.com/100x80?text=GEARSHOP'"
+                    >
+
+                    <div>
+                        <div class="order-name">${item.productName || 'Chưa có tên sản phẩm'}</div>
+                        <div class="order-meta">
+                            SL: ${item.quantity} x ${formatMoney(item.unitPrice)}
+                        </div>
+                        <div class="order-price">
+                            ${formatMoney(item.subTotal)}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            const totalQuantity = cart.items.reduce((sum, item) => {
+                return sum + Number(item.quantity || 0);
+            }, 0);
+
+            countEl.textContent = totalQuantity;
+            subtotalEl.textContent = formatMoney(cart.totalPrice);
+            totalEl.textContent = formatMoney(cart.totalPrice);
+            orderBtn.disabled = false;
+
+        } catch (error) {
+            console.error(error);
+
+            itemsEl.innerHTML = `
+                <div class="empty-box">
+                    Không tải được giỏ hàng.
+                    <br>
+                    Kiểm tra API <b>/api/cart/{userId}</b>.
+                </div>
+            `;
+
+            countEl.textContent = '0';
+            subtotalEl.textContent = '0 đ';
+            totalEl.textContent = '0 đ';
+            orderBtn.disabled = true;
+
+            showToast('Lỗi tải giỏ hàng: ' + error.message, 'error');
+        }
+    }
+
+    function validateCheckoutForm() {
+        const receiverName = document.getElementById('receiverName').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const address = document.getElementById('address').value.trim();
+
+        if (!receiverName) {
+            showToast('Vui lòng nhập họ tên người nhận.', 'warning');
+            return false;
+        }
+
+        if (!phone) {
+            showToast('Vui lòng nhập số điện thoại.', 'warning');
+            return false;
+        }
+
+        if (!address) {
+            showToast('Vui lòng nhập địa chỉ giao hàng.', 'warning');
+            return false;
+        }
+
+        if (!currentCart || !currentCart.items || currentCart.items.length === 0) {
+            showToast('Giỏ hàng đang trống.', 'warning');
+            return false;
+        }
+
+        return true;
+    }
+
+    function buildShippingAddress() {
+        const receiverName = document.getElementById('receiverName').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const address = document.getElementById('address').value.trim();
+        const paymentMethod = document.getElementById('paymentMethod').value;
+
+        const paymentText = paymentMethod === 'BANK'
+            ? 'Chuyển khoản ngân hàng'
+            : 'Thanh toán khi nhận hàng';
+
+        return 'Người nhận: ' + receiverName
+            + ' | SĐT: ' + phone
+            + ' | Địa chỉ: ' + address
+            + ' | Thanh toán: ' + paymentText;
+    }
+
+    function buildOrderRequest() {
+        const userId = getCurrentUserId();
+        const voucherCode = document.getElementById('voucherCode').value.trim();
+
+        return {
+            userId: Number(userId),
+            shippingAddress: buildShippingAddress(),
+            voucherCode: voucherCode || null
+        };
+    }
+
+    function openBankModal() {
+    const userId = getCurrentUserId();
+    const total = currentCart ? currentCart.totalPrice : 0;
+
+    document.getElementById('bankAmount').textContent = formatMoney(total);
+    document.getElementById('bankContent').textContent = 'GEARSHOP USER ' + userId;
+
+    document.getElementById('bankModal').classList.add('show');
+    }
+
+    function closeBankModal() {
+    document.getElementById('bankModal').classList.remove('show');
+
+    const orderBtn = document.getElementById('orderBtn');
+    orderBtn.disabled = false;
+    orderBtn.textContent = 'Đặt hàng';
+    }
+
+    async function placeOrder() {
+        if (!validateCheckoutForm()) return;
+
+        const paymentMethod = document.getElementById('paymentMethod').value;
+        const orderBtn = document.getElementById('orderBtn');
+
+        pendingOrderRequest = buildOrderRequest();
+
+        if (paymentMethod === 'BANK') {
+            orderBtn.disabled = true;
+            orderBtn.textContent = 'Chờ chuyển khoản...';
+
+            openBankModal();
+            return;
+        }
+
+        await submitOrderToBackend(pendingOrderRequest);
+    }
+
+    async function confirmBankTransfer() {
+        if (!pendingOrderRequest) {
+            showToast('Không tìm thấy thông tin đơn hàng.', 'error');
+            return;
+        }
+
+        const paidBtn = document.querySelector('.bank-paid-btn');
+        paidBtn.disabled = true;
+        paidBtn.textContent = 'Đang xác nhận...';
+
+        await submitOrderToBackend(pendingOrderRequest);
+
+        paidBtn.disabled = false;
+        paidBtn.textContent = 'Tôi đã chuyển khoản';
+    }
+
+    async function submitOrderToBackend(orderRequest) {
+        const orderBtn = document.getElementById('orderBtn');
+
+        orderBtn.disabled = true;
+        orderBtn.textContent = 'Đang đặt hàng...';
+
+        try {
+            const response = await fetch('/api/orders/checkout', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(orderRequest)
+            });
+
+            const resultText = await response.text();
+
+            if (!response.ok) {
+                throw new Error(resultText || 'Đặt hàng thất bại');
+            }
+
+            document.getElementById('bankModal').classList.remove('show');
+
+            showToast(resultText || 'Đặt hàng thành công!', 'success');
+
+            if (typeof updateCartCount === 'function') {
+                updateCartCount();
+            }
+
+            setTimeout(() => {
+                window.location.href = '/order-history';
+            }, 1100);
+
+        } catch (error) {
+            console.error(error);
+
+            showToast('Lỗi đặt hàng: ' + error.message, 'error');
+
+            orderBtn.disabled = false;
+            orderBtn.textContent = 'Đặt hàng';
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        loadCheckoutCart();
+    });
+</script>
+<div id="bankModal" class="bank-modal-layer">
+    <div class="bank-modal-box">
+        <button class="bank-close-btn" onclick="closeBankModal()">×</button>
+
+        <h2>Quét mã chuyển khoản</h2>
+
+        <p class="bank-note">
+            Vui lòng chuyển khoản đúng số tiền bên dưới.
+            Sau khi chuyển xong, bấm <b>Tôi đã chuyển khoản</b>.
+        </p>
+
+        <img
+            src="/images/qr-techcombank.jpg"
+            alt="QR chuyển khoản"
+            class="bank-qr-img"
+            onerror="this.style.display='none'; document.getElementById('bankQrError').style.display='block';"
+        >
+
+        <div id="bankQrError" class="bank-error" style="display:none;">
+            Không tìm thấy ảnh QR.
+            <br>
+            Kiểm tra file:
+            <br>
+            <b>src/main/resources/static/images/qr-techcombank.jpg</b>
+        </div>
+
+        <div class="bank-info">
+            <p>Ngân hàng: <b>Techcombank</b></p>
+            <p>Chủ tài khoản: <b>NGUYEN VO THIEN MINH</b></p>
+            <p>Số tài khoản: <b>1903 8777 3590 19</b></p>
+            <p>Số tiền: <b id="bankAmount">0 đ</b></p>
+            <p>Nội dung: <b id="bankContent">GEARSHOP</b></p>
+        </div>
+
+        <button class="bank-paid-btn" onclick="confirmBankTransfer()">
+            Tôi đã chuyển khoản
+        </button>
+
+        <button class="bank-cancel-btn" onclick="closeBankModal()">
+            Chưa chuyển, quay lại
+        </button>
+    </div>
+</div>
+</body>
+</html>

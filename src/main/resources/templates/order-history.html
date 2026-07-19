@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Lịch sử đơn hàng - GearShop</title>
+
+    <style>
+        :root {
+            --primary: #ff416c;
+            --dark-bg: #0d0f14;
+            --card-bg: #171923;
+            --muted: #9ca3af;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--dark-bg);
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        .page {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 42px 24px 80px;
+            min-height: 600px;
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: 900;
+            text-transform: uppercase;
+            border-left: 5px solid var(--primary);
+            padding-left: 14px;
+            margin-bottom: 28px;
+        }
+
+        .profile-box {
+            background: var(--card-bg);
+            border: 1px solid #2b2f3a;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            gap: 18px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .profile-box h2 {
+            margin: 0 0 8px;
+            color: var(--primary);
+        }
+
+        .profile-box p {
+            margin: 5px 0;
+            color: #cbd5e1;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 10px;
+            padding: 12px 18px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: white;
+            border: 1px solid #444;
+        }
+
+        .btn-danger {
+            background: transparent;
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-disabled {
+            background: #252936;
+            color: #777;
+            border: 1px solid #444;
+            cursor: not-allowed;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.08);
+        }
+
+        .order-card {
+            background: var(--card-bg);
+            border: 1px solid #2b2f3a;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .order-card.cancelled {
+            border-color: var(--primary);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            border-bottom: 1px dashed #3a3f4b;
+            padding-bottom: 16px;
+            margin-bottom: 18px;
+        }
+
+        .order-number {
+            margin: 0 0 8px;
+            color: var(--primary);
+            font-size: 22px;
+        }
+
+        .order-date {
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        .badge {
+            height: fit-content;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        .PENDING {
+            background: var(--warning);
+            color: white;
+        }
+
+        .CONFIRMED {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .SHIPPED {
+            background: #8b5cf6;
+            color: white;
+        }
+
+        .DELIVERED {
+            background: var(--success);
+            color: white;
+        }
+
+        .CANCELLED {
+            background: var(--danger);
+            color: white;
+        }
+
+        .order-body {
+            display: grid;
+            grid-template-columns: 1fr 260px;
+            gap: 22px;
+            align-items: start;
+        }
+
+        .info-box {
+            background: #10131b;
+            border: 1px solid #2b2f3a;
+            border-radius: 12px;
+            padding: 16px;
+            line-height: 1.7;
+            color: #cbd5e1;
+        }
+
+        .info-box b {
+            color: white;
+        }
+
+        .total-box {
+            text-align: right;
+        }
+
+        .total-label {
+            color: #cbd5e1;
+            margin-bottom: 8px;
+        }
+
+        .total-price {
+            color: var(--primary);
+            font-size: 28px;
+            font-weight: 900;
+            margin-bottom: 18px;
+        }
+
+        .empty-box {
+            text-align: center;
+            padding: 50px;
+            background: var(--card-bg);
+            border: 1px dashed #444;
+            border-radius: 16px;
+            color: var(--muted);
+        }
+
+        .toast {
+            position: fixed;
+            right: 24px;
+            top: 24px;
+            z-index: 9999;
+            min-width: 280px;
+            max-width: 420px;
+            background: #111827;
+            border: 1px solid #374151;
+            border-left: 5px solid var(--primary);
+            color: white;
+            padding: 15px 18px;
+            border-radius: 12px;
+            box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+            display: none;
+            line-height: 1.5;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        .modal-layer {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.72);
+            z-index: 9998;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-layer.show {
+            display: flex;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 430px;
+            background: var(--card-bg);
+            border: 1px solid #2b2f3a;
+            border-radius: 16px;
+            padding: 26px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.55);
+        }
+
+        .modal-box h3 {
+            margin: 0 0 12px;
+            color: var(--primary);
+        }
+
+        .modal-box p {
+            color: #d1d5db;
+            line-height: 1.6;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .modal-actions .btn {
+            flex: 1;
+        }
+
+        @media (max-width: 800px) {
+            .order-body {
+                grid-template-columns: 1fr;
+            }
+
+            .total-box {
+                text-align: left;
+            }
+
+            .order-header {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div id="toast" class="toast"></div>
+
+<div id="confirmModal" class="modal-layer">
+    <div class="modal-box">
+        <h3>Xác nhận hủy đơn</h3>
+        <p>Bạn có chắc muốn hủy đơn hàng này không? Sau khi hủy, đơn hàng sẽ chuyển sang trạng thái CANCELLED.</p>
+
+        <div class="modal-actions">
+            <button class="btn btn-outline" onclick="closeCancelModal()">Không</button>
+            <button class="btn btn-danger" onclick="confirmCancelOrder()">Hủy đơn</button>
+        </div>
+    </div>
+</div>
+
+<main class="page">
+    <h1 class="title">Thông tin cá nhân & lịch sử mua hàng</h1>
+
+    <section class="profile-box">
+        <div>
+            <h2>👤 Tài khoản của bạn</h2>
+            <p>Tên đăng nhập: <span id="usernameText">Đang tải...</span></p>
+        </div>
+
+        <button class="btn btn-outline" onclick="location.href='/index'">
+            Tiếp tục mua hàng
+        </button>
+    </section>
+
+    <section id="orderList">
+        <div class="empty-box">Đang tải đơn hàng...</div>
+    </section>
+</main>
+
+<script>
+    let orderIdWaitingCancel = null;
+
+    function getCurrentUserId() {
+        return localStorage.getItem('userId') || '1';
+    }
+
+    function getCurrentUsername() {
+        return localStorage.getItem('username') || 'user';
+    }
+
+    function formatMoney(value) {
+        return Number(value || 0).toLocaleString('vi-VN') + ' đ';
+    }
+
+    function formatDate(value) {
+        if (!value) return '';
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return value;
+        }
+
+        return date.toLocaleString('vi-VN');
+    }
+
+    function showToast(message) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.classList.add('show');
+
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 3000);
+    }
+
+    function openCancelModal(orderId) {
+        orderIdWaitingCancel = orderId;
+        document.getElementById('confirmModal').classList.add('show');
+    }
+
+    function closeCancelModal() {
+        orderIdWaitingCancel = null;
+        document.getElementById('confirmModal').classList.remove('show');
+    }
+
+    async function confirmCancelOrder() {
+        if (!orderIdWaitingCancel) return;
+
+        const orderId = orderIdWaitingCancel;
+        const userId = getCurrentUserId();
+
+        closeCancelModal();
+
+        try {
+            const response = await fetch('/api/orders/' + orderId + '/cancel', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    userId: Number(userId)
+                })
+            });
+
+            const result = await response.text();
+
+            if (!response.ok) {
+                throw new Error(result || 'Không hủy được đơn hàng');
+            }
+
+            showToast(result || 'Đã hủy đơn hàng thành công!');
+            loadOrders();
+
+        } catch (error) {
+            console.error(error);
+            showToast('Lỗi: ' + error.message);
+        }
+    }
+
+function renderOrders(orders) {
+    const orderList = document.getElementById('orderList');
+
+    orders = (orders || []).filter(order => order.status !== 'CANCELLED');
+
+    if (!orders || orders.length === 0) {
+        orderList.innerHTML = `
+            <div class="empty-box">
+                Bạn chưa có đơn hàng nào.
+                <br><br>
+                <button class="btn btn-primary" onclick="location.href='/index'">
+                    Mua sắm ngay
+                </button>
+            </div>
+        `;
+        return;
+    }
+
+    orderList.innerHTML = orders.map(order => {
+        const status = order.status || 'PENDING';
+        const canCancel = status === 'PENDING';
+
+        return `
+            <article class="order-card">
+                <div class="order-header">
+                    <div>
+                        <h3 class="order-number">${order.orderNumber || 'ORD-' + order.id}</h3>
+                        <div class="order-date">Ngày đặt: ${formatDate(order.orderDate)}</div>
+                    </div>
+
+                    <span class="badge ${status}">${status}</span>
+                </div>
+
+                <div class="order-body">
+                    <div class="info-box">
+                        <b>📍 Thông tin giao hàng</b>
+                        <br>
+                        ${order.shippingAddress || 'Chưa có địa chỉ'}
+                        <br><br>
+                        Mã đơn: <b>${order.id}</b>
+                    </div>
+
+                    <div class="total-box">
+                        <div class="total-label">Tổng tiền thanh toán</div>
+                        <div class="total-price">${formatMoney(order.totalPrice)}</div>
+
+                        ${
+                            canCancel
+                            ? `<button class="btn btn-danger" onclick="openCancelModal(${order.id})">Hủy đơn hàng</button>`
+                            : `<button class="btn btn-disabled" disabled>Không thể hủy</button>`
+                        }
+                    </div>
+                </div>
+            </article>
+        `;
+    }).join('');
+}
+
+    async function loadOrders() {
+        const userId = getCurrentUserId();
+
+        document.getElementById('usernameText').textContent = getCurrentUsername();
+
+        try {
+            const response = await fetch('/api/orders/user/' + userId);
+
+            if (!response.ok) {
+                const text = await response.text();
+                throw new Error(text || 'Không tải được lịch sử đơn hàng');
+            }
+
+            const orders = await response.json();
+            renderOrders(orders);
+
+        } catch (error) {
+            console.error(error);
+
+            document.getElementById('orderList').innerHTML = `
+                <div class="empty-box">
+                    Không tải được đơn hàng: ${error.message}
+                </div>
+            `;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadOrders);
+</script>
+
+</body>
+</html>

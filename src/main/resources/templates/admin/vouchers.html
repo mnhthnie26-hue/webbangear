@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><title>Quản lý Khuyến mãi - Admin</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <style>
+        .admin-table { width: 100%; border-collapse: collapse; margin-top: 20px; background: var(--card-bg); border-radius: 8px; overflow: hidden; }
+        .admin-table th, .admin-table td { padding: 15px; border-bottom: 1px solid #333; text-align: left; }
+        .admin-table th { background: #111; color: var(--primary); text-transform: uppercase; font-size: 14px; }
+        .action-btn { padding: 8px 12px; border: none; border-radius: 4px; cursor: pointer; font-size: 13px; color: white; font-weight: bold; margin-right: 5px; }
+        .btn-edit { background: #3498db; }
+        .btn-delete { background: #e74c3c; }
+    </style>
+    <script th:src="@{/js/api-client.js}" src="/js/api-client.js"></script>
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    
+    <div class="dashboard-container">
+        <div class="sidebar" style="background: #111; border-right: 1px solid #222; width: 250px; padding: 20px;">
+            <h3 style="color:var(--primary); text-align:center; margin-bottom: 30px;">HỆ THỐNG QUẢN TRỊ</h3>
+            <p onclick="location.href='/admin/dashboard'" style="padding: 12px 20px; color: var(--text-muted); cursor: pointer;">📊 Dashboard Tổng quan</p>
+            <p onclick="location.href='/admin/products'" style="padding: 12px 20px; color: var(--text-muted); cursor: pointer;">🖥 Quản lý Sản phẩm</p>
+            <p onclick="location.href='/admin/orders'" style="padding: 12px 20px; color: var(--text-muted); cursor: pointer;">📦 Quản lý Đơn hàng</p>
+            <p onclick="location.href='/admin/vouchers'" style="padding: 12px 20px; background: var(--primary); border-radius: 5px; font-weight: bold; cursor: pointer; color: white;">🎫 Quản lý Khuyến mãi</p>
+            <p onclick="location.href='/admin/reviews'" style="padding: 12px 20px; color: var(--text-muted); cursor: pointer;">⭐ Quản lý Đánh giá</p>
+        </div>
+        
+        <div class="main-content" style="flex: 1; padding: 30px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="border-left: 5px solid var(--primary); padding-left: 10px;">QUẢN LÝ MÃ GIẢM GIÁ (COUPON)</h2>
+                <button class="btn" style="width: auto; padding: 12px 25px; background: #2ecc71;">+ TẠO MÃ MỚI</button>
+            </div>
+            
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Mã Code</th>
+                        <th>Loại giảm giá</th>
+                        <th>Điều kiện (Đơn tối thiểu)</th>
+                        <th>Hạn sử dụng</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="v : ${vouchers}" th:attr="data-id=${v.id}">
+                        <td th:text="${v.code}" style="font-weight: bold; color: var(--primary); font-size: 16px; text-transform: uppercase;"></td>
+                        <td>
+                            <span th:if="${v.discountType.name() == 'PERCENTAGE'}" th:text="'Giảm ' + ${v.discountValue} + ' %'"></span>
+                            <span th:if="${v.discountType.name() == 'FIXED_AMOUNT'}" th:text="'Giảm ' + ${#numbers.formatDecimal(v.discountValue, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>
+                        </td>
+                        <td th:text="${v.minOrderValue != null ? #numbers.formatDecimal(v.minOrderValue, 0, 'COMMA', 0, 'POINT') + ' đ' : 'Không có'}"></td>
+                        <td th:text="${#temporals.format(v.expirationDate, 'dd/MM/yyyy')}"></td>
+                        <td>
+                            <span th:if="${v.active}" style="background: #2ecc71; color: #111; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: bold;">Đang kích hoạt</span>
+                            <span th:unless="${v.active}" style="background: #e74c3c; color: white; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: bold;">Đã khóa</span>
+                        </td>
+                        <td>
+                            <button class="action-btn btn-edit">Sửa</button>
+                            <button class="action-btn btn-delete" onclick="deleteRow(this)">Xóa</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+<script>
+        async function deleteRow(button) {
+            if (!confirm('Bạn có chắc chắn muốn xóa voucher này?')) return;
+            const row = button.closest('tr');
+            const id = row.dataset.id;
+            try {
+                await apiRequest('/api/vouchers/' + id, { method: 'DELETE' });
+                showToast('✅ Đã xóa voucher!', 'success');
+                setTimeout(() => window.location.reload(), 500);
+            } catch (error) {
+                showToast('❌ Không thể xóa: ' + error.message, 'error');
+            }
+        }
+    </script>
+</body>
+</html>

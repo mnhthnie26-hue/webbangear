@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>GearShop - Trang Chủ</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <script th:src="@{/js/api-client.js}" src="/js/api-client.js"></script>
+
+    <style>
+        .detail-btn {
+            display: inline-block;
+            background: #ff416c;
+            color: white;
+            text-decoration: none;
+            padding: 11px 16px;
+            border-radius: 10px;
+            font-weight: 900;
+            border: none;
+            cursor: pointer;
+        }
+
+        .detail-btn:hover {
+            filter: brightness(1.1);
+        }
+
+        .empty-box {
+            background: var(--card-bg);
+            border: 1px solid #333;
+            padding: 40px;
+            border-radius: 18px;
+            text-align: center;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container">
+    <h2 style="margin-bottom:30px; border-left: 5px solid #e94560; padding-left: 10px;"
+        th:text="${pageTitle}">
+        SẢN PHẨM MỚI NHẤT
+    </h2>
+
+    <div th:if="${#lists.isEmpty(products)}" class="empty-box">
+        Chưa có sản phẩm trong danh mục này.
+    </div>
+
+    <div class="grid" th:if="${!#lists.isEmpty(products)}">
+        <div class="card" th:each="p : ${products}">
+            <img th:src="${p.imageUrl != null ? p.imageUrl : 'https://via.placeholder.com/250x200?text=GearShop'}"
+                 class="card-img"
+                 onerror="this.src='https://via.placeholder.com/250x200?text=GearShop'">
+
+            <div class="card-body">
+                <h3 th:text="${p.name}">Tên sản phẩm</h3>
+
+                <p class="price"
+                   th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                    0 đ
+                </p>
+
+                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 15px;">
+                    Kho còn:
+                    <span th:text="${p.stockQuantity}">0</span>
+                    sản phẩm
+                </p>
+
+                <a class="detail-btn" th:href="@{'/detail/' + ${p.id}}">
+                    Xem chi tiết
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

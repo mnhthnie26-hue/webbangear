@@ -1,0 +1,506 @@
+<nav th:fragment="navbar" class="gear-navbar" xmlns:th="http://www.thymeleaf.org">
+    <style>
+        :root {
+            --primary: #ff416c;
+            --dark-bg: #0d0f14;
+            --text-muted: #9ca3af;
+        }
+
+        .gear-navbar {
+            height: 96px;
+            background:
+                radial-gradient(circle at top left, rgba(255, 65, 108, 0.16), transparent 30%),
+                radial-gradient(circle at top right, rgba(42, 115, 255, 0.14), transparent 34%),
+                linear-gradient(135deg, #070707 0%, #111 45%, #050505 100%);
+            border-bottom: 1px solid #222;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            padding: 0 64px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            font-family: Arial, sans-serif;
+            overflow: visible;
+        }
+
+        .gear-navbar::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(255,255,255,0.14) 1px, transparent 1px);
+            background-size: 38px 38px;
+            opacity: 0.13;
+            pointer-events: none;
+        }
+
+        .gear-header-brand,
+        .gear-menu,
+        .gear-actions {
+            position: relative;
+            z-index: 2;
+        }
+
+        .gear-header-brand {
+            min-width: 265px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+        }
+
+        .gear-logo-icon {
+            width: 56px;
+            height: 56px;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 28px;
+        }
+
+        .gear-logo-text {
+            color: #fff;
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        .gear-logo-text span {
+            color: var(--primary);
+        }
+
+        .gear-menu {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 34px;
+        }
+
+        .gear-link {
+            color: #fff;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 800;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .gear-link:hover {
+            color: var(--primary);
+        }
+
+        .gear-actions {
+            min-width: 390px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 18px;
+        }
+
+        .gear-search-inline {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 270px;
+            border-left: 2px solid #1f5eff;
+            padding-left: 14px;
+        }
+
+        .gear-search-inline span {
+            color: #1f5eff;
+            font-size: 20px;
+        }
+
+        .gear-search-inline input {
+            width: 100%;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .gear-search-inline input::placeholder {
+            color: #888;
+        }
+
+        .gear-search-btn {
+            background: transparent;
+            border: none;
+            color: #1f5eff;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .gear-search-btn:hover {
+            color: var(--primary);
+        }
+
+        .gear-icon {
+            color: #fff;
+            font-size: 21px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .gear-icon:hover {
+            color: var(--primary);
+        }
+
+        .gear-cart {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #fff;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+
+        .gear-cart:hover {
+            color: var(--primary);
+        }
+
+        .gear-logout {
+            color: var(--primary) !important;
+            border: 1px solid var(--primary);
+            padding: 8px 16px;
+            border-radius: 22px;
+            font-weight: 900;
+        }
+
+        .gear-logout:hover {
+            background: var(--primary);
+            color: #fff !important;
+        }
+
+        .gear-footer {
+            background: #111;
+            border-top: 1px solid #222;
+            color: #fff;
+            margin-top: 90px;
+            font-family: Arial, sans-serif;
+        }
+
+        .gear-footer-container {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 45px 28px;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 36px;
+        }
+
+        .gear-footer-logo {
+            color: var(--primary);
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            margin-bottom: 14px;
+        }
+
+        .gear-footer-col h3 {
+            font-size: 16px;
+            margin-bottom: 16px;
+            padding-left: 10px;
+            border-left: 4px solid var(--primary);
+            text-transform: uppercase;
+        }
+
+        .gear-footer-col p {
+            color: var(--text-muted);
+            line-height: 1.7;
+            font-size: 14px;
+            margin: 8px 0;
+        }
+
+        .gear-footer-col a {
+            display: block;
+            color: var(--text-muted);
+            text-decoration: none;
+            margin-bottom: 10px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .gear-footer-col a:hover {
+            color: var(--primary);
+            padding-left: 4px;
+        }
+
+        .gear-footer-socials {
+            display: flex;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .gear-footer-socials span {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: #1b1b1b;
+            border: 1px solid #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .gear-footer-socials span:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .gear-footer-bottom {
+            text-align: center;
+            padding: 16px;
+            color: #aaa;
+            font-size: 13px;
+            background: #0b0b0b;
+            border-top: 1px solid #222;
+        }
+
+        @media (max-width: 1150px) {
+            .gear-navbar {
+                height: auto;
+                padding: 22px 24px;
+                flex-direction: column;
+                gap: 22px;
+            }
+
+            .gear-header-brand,
+            .gear-actions {
+                min-width: unset;
+                justify-content: center;
+            }
+
+            .gear-menu {
+                flex-wrap: wrap;
+                gap: 22px;
+            }
+
+            .gear-actions {
+                flex-wrap: wrap;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .gear-footer-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .gear-menu {
+                flex-direction: column;
+                gap: 14px;
+            }
+
+            .gear-search-inline {
+                width: 100%;
+            }
+
+            .gear-footer-container {
+                grid-template-columns: 1fr;
+                padding: 35px 22px;
+            }
+
+            .gear-logo-text {
+                font-size: 23px;
+            }
+        }
+    </style>
+
+    <div class="gear-header-brand" onclick="location.href='/index'">
+        <div class="gear-logo-icon">🎮</div>
+        <div class="gear-logo-text">Gear<span>Shop</span></div>
+    </div>
+
+    <div class="gear-menu">
+        <a class="gear-link" href="/index?group=Gaming%20Gear">Gaming Gear</a>
+        <a class="gear-link" href="/index?group=Office%20Gear">Office Gear</a>
+        <a class="gear-link" href="/index?group=S%E1%BA%A3n%20ph%E1%BA%A9m%202N">Sản Phẩm 2N</a>
+        <a class="gear-link" href="/contact">Liên Hệ</a>
+    </div>
+
+    <div class="gear-actions">
+        <div class="gear-search-inline">
+            <span>⌕</span>
+            <input
+                type="text"
+                id="gear-search-input"
+                placeholder="Tìm chuột, bàn phím, tai nghe..."
+                onkeydown="handleGearSearchEnter(event)"
+            >
+            <button type="button" class="gear-search-btn" onclick="searchGearProduct()">🔍</button>
+        </div>
+
+        <span class="gear-icon" onclick="location.href='/profile'" title="Tài khoản">👤</span>
+
+        <div class="gear-cart" onclick="location.href='/cart'">
+            <span>🛒</span>
+            <span>(<span id="cart-count">0</span>)</span>
+        </div>
+
+        <a href="#" class="gear-link gear-logout" onclick="processLogout(event)">Đăng xuất</a>
+    </div>
+
+    <script>
+        function getNavbarUserId() {
+            const directUserId =
+                localStorage.getItem("userId") ||
+                localStorage.getItem("currentUserId");
+
+            if (directUserId) return directUserId;
+
+            try {
+                const currentUser = JSON.parse(localStorage.getItem("currentUser") || "{}");
+                if (currentUser.id || currentUser.userId) {
+                    return currentUser.id || currentUser.userId;
+                }
+            } catch (e) {}
+
+            try {
+                const loginData = JSON.parse(localStorage.getItem("loginData") || "{}");
+                if (loginData.id || loginData.userId || (loginData.user && loginData.user.id)) {
+                    return loginData.id || loginData.userId || loginData.user.id;
+                }
+            } catch (e) {}
+
+            return null;
+        }
+
+        function searchGearProduct() {
+            const input = document.getElementById("gear-search-input");
+            const keyword = input ? input.value.trim() : "";
+
+            if (!keyword) {
+                alert("Nhập tên sản phẩm cần tìm nha!");
+                return;
+            }
+
+            window.location.href = "/index?keyword=" + encodeURIComponent(keyword);
+        }
+
+        function handleGearSearchEnter(event) {
+            if (event.key === "Enter") {
+                searchGearProduct();
+            }
+        }
+
+        function setSearchKeywordFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            const keyword = params.get("keyword");
+            const input = document.getElementById("gear-search-input");
+
+            if (input && keyword) {
+                input.value = keyword;
+            }
+        }
+
+        function processLogout(event) {
+            event.preventDefault();
+
+            localStorage.removeItem("jwtToken");
+            localStorage.removeItem("token");
+            localStorage.removeItem("userId");
+            localStorage.removeItem("username");
+            localStorage.removeItem("role");
+            localStorage.removeItem("currentUser");
+            localStorage.removeItem("currentUserId");
+            localStorage.removeItem("loginData");
+
+            window.location.href = "/login";
+        }
+
+        async function updateCartCount() {
+            const userId = getNavbarUserId();
+            const countEl = document.getElementById("cart-count");
+
+            if (!countEl) return;
+
+            if (!userId) {
+                countEl.textContent = "0";
+                return;
+            }
+
+            try {
+                const response = await fetch("/api/cart/" + userId);
+
+                if (!response.ok) {
+                    countEl.textContent = "0";
+                    return;
+                }
+
+                const cart = await response.json();
+                const items = cart.items || cart.cartItems || [];
+
+                const totalQuantity = items.reduce(function (sum, item) {
+                    return sum + Number(item.quantity || 0);
+                }, 0);
+
+                countEl.textContent = totalQuantity;
+            } catch (error) {
+                countEl.textContent = "0";
+            }
+        }
+
+        function addGearFooter() {
+            if (document.getElementById("gear-global-footer")) return;
+
+            const footerHTML = `
+                <footer id="gear-global-footer" class="gear-footer">
+                    <div class="gear-footer-container">
+                        <div class="gear-footer-col">
+                            <div class="gear-footer-logo">🎮 GEARSHOP</div>
+                            <p>Cửa hàng chuyên cung cấp chuột, bàn phím, tai nghe, màn hình và phụ kiện gaming chính hãng.</p>
+                        </div>
+
+                        <div class="gear-footer-col">
+                            <h3>Hỗ trợ</h3>
+                            <a href="#">Chính sách bảo hành</a>
+                            <a href="#">Chính sách đổi trả</a>
+                            <a href="#">Hướng dẫn mua hàng</a>
+                            <a href="#">Liên hệ hỗ trợ</a>
+                        </div>
+
+                        <div class="gear-footer-col">
+                            <h3>Liên hệ</h3>
+                            <p>📍 TP. Hồ Chí Minh, Việt Nam</p>
+                            <p>📞 0123 456 789</p>
+                            <p>✉️ gearshop@gmail.com</p>
+
+                            <div class="gear-footer-socials">
+                                <span>🌐</span>
+                                <span>📘</span>
+                                <span>📷</span>
+                                <span>🎵</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="gear-footer-bottom">
+                        © 2026 GEARSHOP. All rights reserved.
+                    </div>
+                </footer>
+            `;
+
+            document.body.insertAdjacentHTML("beforeend", footerHTML);
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            updateCartCount();
+            setSearchKeywordFromUrl();
+            addGearFooter();
+        });
+    </script>
+</nav>

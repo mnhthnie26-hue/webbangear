@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><title>Đăng ký tài khoản - GearShop</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <style>
+        body { display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background-color: var(--dark-bg); font-family: Arial, sans-serif; }
+        .register-box { width: 100%; max-width: 500px; background: var(--card-bg); padding: 40px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.5); border: 1px solid #333; }
+        .logo-login { text-align: center; color: var(--primary); font-size: 32px; font-weight: bold; margin-bottom: 10px; letter-spacing: 2px; }
+        .input-group { margin-bottom: 15px; position: relative; }
+        .input-group label { display: block; margin-bottom: 5px; color: var(--text-muted); font-size: 14px; }
+        input { width: 100%; padding: 12px 15px; background: var(--dark-bg); border: 1px solid #333; color: white; border-radius: 8px; outline: none; transition: 0.3s; box-sizing: border-box; }
+        input:focus { border-color: var(--primary); }
+        .password-input { padding-right: 50px; }
+        .toggle-password { position: absolute; right: 15px; top: 38px; cursor: pointer; color: var(--text-muted); display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; }
+        .toggle-password:hover { color: var(--primary); }
+        .show-icon { display: block; } .hide-icon { display: none; }
+        .form-footer { margin-top: 25px; text-align: center; color: var(--text-muted); font-size: 14px; }
+        .form-footer a { color: var(--primary); text-decoration: none; font-weight: bold; }
+        .form-footer a:hover { text-decoration: underline; }
+
+
+        /* Toast thông báo - thay cho alert mặc định của trình duyệt */
+        .toast {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            min-width: 280px;
+            max-width: 360px;
+            padding: 14px 18px;
+            border-radius: 12px;
+            background: #111827;
+            color: #fff;
+            font-size: 14px;
+            line-height: 1.4;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+            border: 1px solid rgba(255,255,255,0.08);
+            opacity: 0;
+            transform: translateY(-12px);
+            pointer-events: none;
+            transition: 0.25s ease;
+            z-index: 9999;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast.success { border-left: 4px solid #22c55e; }
+        .toast.error { border-left: 4px solid #ef4444; }
+        .toast.warning { border-left: 4px solid #f59e0b; }
+    </style>
+    <script th:src="@{/js/api-client.js}" src="/js/api-client.js"></script>
+</head>
+<body>
+    <div id="toast" class="toast"></div>
+
+    <div class="register-box">
+        <div class="logo-login">🎮 GEARSHOP</div>
+        <h2 style="text-align:center; margin-bottom:30px; font-size: 18px; color: #ccc; font-weight: normal;">TẠO TÀI KHOẢN MỚI</h2>
+        
+        <div class="input-group">
+            <label>Tên đăng nhập (*)</label>
+            <input type="text" id="reg-username" placeholder="Ví dụ: minhthien">
+        </div>
+        <div class="input-group">
+            <label>Địa chỉ Email (*)</label>
+            <input type="email" id="reg-email" placeholder="example@gmail.com">
+        </div>
+        <div class="input-group">
+            <label>Số điện thoại (*)</label>
+            <input type="text" id="reg-phone" placeholder="Ví dụ: 0987654321">
+        </div>
+        
+        <div class="input-group">
+            <label>Mật khẩu (*)</label>
+            <input type="password" id="pass1" class="password-input" placeholder="Ít nhất 6 ký tự">
+            <span class="toggle-password" id="toggle1" onclick="togglePassword('pass1', 'toggle1')">
+                <svg class="show-icon" viewBox="0 0 576 512" style="width: 100%; height: 100%;"><path fill="currentColor" d="M572.5 241.4C518.3 135.6 381.9 64 288 64S57.7 135.6 3.5 241.4a32.4 32.4 0 0 0 0 29.2C57.7 376.4 194.1 448 288 448s230.3-71.6 284.5-177.4a32.4 32.4 0 0 0 0-29.2zM288 400a144 144 0 1 1 144-144 143.9 143.9 0 0 1-144 144zm0-240a95.3 95.3 0 0 0-25.3 3.3 48 48 0 0 1-66.9 66.9A95.9 95.9 0 1 0 288 160z"></path></svg>
+                <svg class="hide-icon" viewBox="0 0 640 512" style="width: 100%; height: 100%;"><path fill="currentColor" d="M320 400c-75.8 0-137.2-58.6-144-132.8l277.1 277.1c-22.1 8.3-46.6 13.2-73.1 13.2zm143.2-60.8l-371-371a24 24 0 0 0-33.9 0L24.4 32.1c-9.4 9.4-9.4 24.6 0 33.9l322 322c-73.1 88.8-196.4 124-302.3 124a27 27 0 0 0-1.8 0A12 12 0 0 0 0 512c0 23.3 22.8 40 46 39.9 116.3-.3 234.3-46.4 309.2-127.1L571.7 512a24 24 0 0 0 33.9 0l33.9-33.9a24 24 0 0 0 0-33.9l-133.2-133.2zM576 160c-23.3 0-40 22.8-39.9 46 .3 116.3-46.4 234.3-127.1 309.2l128.9 128.9c9.4 9.4 24.6 9.4 33.9 0l33.9-33.9a24 24 0 0 0 0-33.9L460.6 440.6C536.4 376.8 576 288.6 576 200a27 27 0 0 0 0-1.8A12 12 0 0 0 576 160z"></path></svg>
+            </span>
+        </div>
+        <div class="input-group" style="margin-bottom: 30px;">
+            <label>Xác nhận mật khẩu (*)</label>
+            <input type="password" id="pass2" class="password-input" placeholder="Nhập lại mật khẩu">
+            <span class="toggle-password" id="toggle2" onclick="togglePassword('pass2', 'toggle2')">
+                <svg class="show-icon" viewBox="0 0 576 512" style="width: 100%; height: 100%;"><path fill="currentColor" d="M572.5 241.4C518.3 135.6 381.9 64 288 64S57.7 135.6 3.5 241.4a32.4 32.4 0 0 0 0 29.2C57.7 376.4 194.1 448 288 448s230.3-71.6 284.5-177.4a32.4 32.4 0 0 0 0-29.2zM288 400a144 144 0 1 1 144-144 143.9 143.9 0 0 1-144 144zm0-240a95.3 95.3 0 0 0-25.3 3.3 48 48 0 0 1-66.9 66.9A95.9 95.9 0 1 0 288 160z"></path></svg>
+                <svg class="hide-icon" viewBox="0 0 640 512" style="width: 100%; height: 100%;"><path fill="currentColor" d="M320 400c-75.8 0-137.2-58.6-144-132.8l277.1 277.1c-22.1 8.3-46.6 13.2-73.1 13.2zm143.2-60.8l-371-371a24 24 0 0 0-33.9 0L24.4 32.1c-9.4 9.4-9.4 24.6 0 33.9l322 322c-73.1 88.8-196.4 124-302.3 124a27 27 0 0 0-1.8 0A12 12 0 0 0 0 512c0 23.3 22.8 40 46 39.9 116.3-.3 234.3-46.4 309.2-127.1L571.7 512a24 24 0 0 0 33.9 0l33.9-33.9a24 24 0 0 0 0-33.9l-133.2-133.2zM576 160c-23.3 0-40 22.8-39.9 46 .3 116.3-46.4 234.3-127.1 309.2l128.9 128.9c9.4 9.4 24.6 9.4 33.9 0l33.9-33.9a24 24 0 0 0 0-33.9L460.6 440.6C536.4 376.8 576 288.6 576 200a27 27 0 0 0 0-1.8A12 12 0 0 0 576 160z"></path></svg>
+            </span>
+        </div>
+        <button class="btn" onclick="processRegister()" style="width: 100%; padding: 15px; font-size: 16px;">ĐĂNG KÝ NGAY</button>
+        <div class="form-footer">
+            Đã có tài khoản? <a href="/login">Đăng nhập</a>
+        </div>
+    </div>
+    <script>
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast show ' + type;
+
+            setTimeout(() => {
+                toast.className = 'toast ' + type;
+            }, 2500);
+        }
+
+        function togglePassword(inputId, toggleId) {
+            const passwordInput = document.getElementById(inputId);
+            const toggleElement = document.getElementById(toggleId);
+            const showIcon = toggleElement.querySelector('.show-icon');
+            const hideIcon = toggleElement.querySelector('.hide-icon');
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text";
+                showIcon.style.display = 'none'; hideIcon.style.display = 'block';
+            } else {
+                passwordInput.type = "password";
+                showIcon.style.display = 'block'; hideIcon.style.display = 'none';
+            }
+        }
+        async function processRegister() {
+            const username = document.getElementById('reg-username').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const phone = document.getElementById('reg-phone').value.trim();
+            const pass1 = document.getElementById('pass1').value;
+            const pass2 = document.getElementById('pass2').value;
+
+            if (!username || !email || !phone || !pass1 || !pass2) { showToast('⚠️ Vui lòng điền đầy đủ thông tin!', 'warning'); return; }
+            if (pass1.length < 6) { showToast('⚠️ Mật khẩu phải có ít nhất 6 ký tự!', 'warning'); return; }
+            if (pass1 !== pass2) { showToast('❌ Mật khẩu xác nhận không khớp!', 'error'); return; }
+
+            try {
+                const response = await fetch('/api/users/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, phone, password: pass1 })
+                });
+                const msg = await response.text();
+                if (response.ok) {
+                    showToast('✅ Đăng ký thành công!', 'success');
+                    setTimeout(() => { window.location.href = '/login'; }, 900);
+                } else {
+                    showToast('❌ Lỗi: ' + (msg || 'Không đăng ký được'), 'error');
+                }
+            } catch (error) { showToast('🔥 Lỗi kết nối Backend: ' + error.message, 'error'); }
+        }
+    </script>
+</body>
+</html>

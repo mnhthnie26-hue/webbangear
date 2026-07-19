@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Thông tin cá nhân - GearShop</title>
+
+    <style>
+        :root {
+            --primary: #ff416c;
+            --dark-bg: #0d0f14;
+            --card-bg: #171923;
+            --text-muted: #9ca3af;
+            --danger: #ef4444;
+            --success: #22c55e;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--dark-bg);
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        .profile-container {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 42px 24px 70px;
+            min-height: 560px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 900;
+            margin-bottom: 28px;
+            border-left: 5px solid var(--primary);
+            padding-left: 12px;
+            text-transform: uppercase;
+        }
+
+        .profile-layout {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        .profile-card,
+        .profile-info,
+        .profile-actions {
+            background: var(--card-bg);
+            border: 1px solid #2b2f3a;
+            border-radius: 18px;
+            padding: 26px;
+        }
+
+        .avatar-box {
+            text-align: center;
+        }
+
+        .avatar {
+            width: 118px;
+            height: 118px;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 54px;
+            border: 4px solid #252936;
+        }
+
+        .profile-name {
+            font-size: 24px;
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+
+        .profile-note {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.7;
+            margin-top: 16px;
+        }
+
+        .info-title {
+            color: var(--primary);
+            margin-top: 0;
+            font-size: 22px;
+        }
+
+        .message {
+            margin-bottom: 18px;
+            font-weight: 800;
+            min-height: 22px;
+        }
+
+        .message.success {
+            color: var(--success);
+        }
+
+        .message.error {
+            color: var(--danger);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .info-item {
+            background: #10131b;
+            border: 1px solid #2b2f3a;
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .info-label {
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-bottom: 8px;
+            font-weight: 800;
+        }
+
+        .info-value {
+            color: white;
+            font-size: 16px;
+            font-weight: 800;
+            word-break: break-word;
+        }
+
+        .info-input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid #3a3f4b;
+            background: #0d0f14;
+            color: white;
+            outline: none;
+            font-size: 15px;
+        }
+
+        .info-input:focus {
+            border-color: var(--primary);
+        }
+
+        .profile-actions {
+            margin-top: 24px;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .btn {
+            border: none;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #252936;
+            color: white;
+            border: 1px solid #3a3f4b;
+        }
+
+        .btn-danger {
+            background: transparent;
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .action-btn {
+            border: 1px solid #333;
+            background: #10131b;
+            color: white;
+            padding: 18px;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: left;
+            min-height: 105px;
+        }
+
+        .action-btn:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.35);
+        }
+
+        .action-icon {
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        .action-title {
+            font-weight: 900;
+            margin-bottom: 6px;
+        }
+
+        .action-desc {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .logout-btn {
+            border-color: var(--danger);
+        }
+
+        .logout-btn:hover {
+            background: var(--danger);
+            border-color: var(--danger);
+        }
+
+        @media (max-width: 900px) {
+            .profile-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="profile-container">
+    <h1 class="page-title">Thông tin cá nhân</h1>
+
+    <div class="profile-layout">
+        <aside class="profile-card">
+            <div class="avatar-box">
+                <div class="avatar">👤</div>
+
+                <div class="profile-name" id="display-username">
+                    User
+                </div>
+            </div>
+        </aside>
+
+        <section>
+            <div class="profile-info">
+                <h2 class="info-title">Thông tin tài khoản</h2>
+
+                <div id="profile-message" class="message"></div>
+
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">Tên đăng nhập</div>
+                        <div class="info-value" id="info-username">Đang tải...</div>
+                    </div>
+
+                    <div class="info-item">
+                        <div class="info-label">Ngày tháng năm sinh</div>
+                        <input type="date" id="dateOfBirth" class="info-input">
+                        <div class="info-value" id="dateOfBirthText" style="margin-top: 10px;">
+                            Chưa cập nhật
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <div class="info-label">Email</div>
+                        <input type="email" id="email" class="info-input" placeholder="Cập nhật email">
+                    </div>
+
+                    <div class="info-item">
+                        <div class="info-label">Số điện thoại</div>
+                        <input type="text" id="phone" class="info-input" placeholder="Cập nhật số điện thoại">
+                    </div>
+
+                    <div class="info-item">
+                        <div class="info-label">Trạng thái</div>
+                        <div class="info-value">Đang hoạt động</div>
+                    </div>
+
+                    <div class="info-item">
+                        <div class="info-label">Ghi chú</div>
+                        <div class="info-value">Thông tin có thể cập nhật bất cứ lúc nào.</div>
+                    </div>
+                </div>
+
+                <div class="button-row">
+                    <button class="btn btn-primary" onclick="updateProfile()">
+                        Cập nhật thông tin
+                    </button>
+
+                    <button class="btn btn-secondary" onclick="location.href='/index'">
+                        Quay lại trang chủ
+                    </button>
+                </div>
+            </div>
+
+            <div class="profile-actions">
+                <div class="action-grid">
+                    <button class="action-btn" onclick="location.href='/order-history'">
+                        <div class="action-icon">📦</div>
+                        <div class="action-title">Lịch sử đơn hàng</div>
+                        <div class="action-desc">Xem các đơn hàng đã đặt và trạng thái xử lý.</div>
+                    </button>
+
+                    <button class="action-btn" onclick="location.href='/cart'">
+                        <div class="action-icon">🛒</div>
+                        <div class="action-title">Giỏ hàng</div>
+                        <div class="action-desc">Xem sản phẩm đang có trong giỏ hàng.</div>
+                    </button>
+
+                    <button class="action-btn logout-btn" onclick="logoutAccount()">
+                        <div class="action-icon">🚪</div>
+                        <div class="action-title">Đăng xuất</div>
+                        <div class="action-desc">Thoát khỏi tài khoản hiện tại.</div>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<script>
+    function getValueFromStorage(key, defaultValue) {
+        const value = localStorage.getItem(key);
+        return value && value !== 'null' && value !== 'undefined' ? value : defaultValue;
+    }
+
+    function getCurrentUserId() {
+        return getValueFromStorage('userId', '1');
+    }
+
+    function showProfileMessage(message, type = 'success') {
+        const messageEl = document.getElementById('profile-message');
+
+        messageEl.className = 'message ' + type;
+        messageEl.textContent = message;
+
+        setTimeout(() => {
+            messageEl.textContent = '';
+        }, 3000);
+    }
+
+    function formatDateVi(dateString) {
+        if (!dateString) return 'Chưa cập nhật';
+
+        const parts = dateString.split('-');
+
+        if (parts.length !== 3) return 'Chưa cập nhật';
+
+        return parts[2] + '/' + parts[1] + '/' + parts[0];
+    }
+
+    function renderProfile(data) {
+        const username = data.username || getValueFromStorage('username', 'user');
+        const email = data.email || getValueFromStorage('email', '');
+        const phone = data.phone || getValueFromStorage('phone', '');
+        const dateOfBirth = data.dateOfBirth || getValueFromStorage('dateOfBirth', '');
+
+        document.getElementById('display-username').textContent = username;
+        document.getElementById('info-username').textContent = username;
+
+        document.getElementById('email').value = email || '';
+        document.getElementById('phone').value = phone || '';
+        document.getElementById('dateOfBirth').value = dateOfBirth || '';
+        document.getElementById('dateOfBirthText').textContent = formatDateVi(dateOfBirth);
+
+        localStorage.setItem('username', username);
+        localStorage.setItem('email', email || '');
+        localStorage.setItem('phone', phone || '');
+        localStorage.setItem('dateOfBirth', dateOfBirth || '');
+    }
+
+    async function loadProfile() {
+        const userId = getCurrentUserId();
+
+        try {
+            const response = await fetch('/api/users/' + userId);
+
+            if (!response.ok) {
+                throw new Error('Không tải được thông tin từ backend');
+            }
+
+            const user = await response.json();
+            renderProfile(user);
+
+        } catch (error) {
+            console.warn(error);
+
+            renderProfile({
+                username: getValueFromStorage('username', 'user'),
+                email: getValueFromStorage('email', ''),
+                phone: getValueFromStorage('phone', ''),
+                dateOfBirth: getValueFromStorage('dateOfBirth', '')
+            });
+        }
+    }
+
+    async function updateProfile() {
+        const userId = getCurrentUserId();
+
+        const email = document.getElementById('email').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const dateOfBirth = document.getElementById('dateOfBirth').value;
+
+        const bodyData = {
+            email: email,
+            phone: phone,
+            dateOfBirth: dateOfBirth || null
+        };
+
+        try {
+            const response = await fetch('/api/users/' + userId + '/profile', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(bodyData)
+            });
+
+            if (!response.ok) {
+                const text = await response.text();
+                throw new Error(text || 'Cập nhật thất bại');
+            }
+
+            const updatedUser = await response.json();
+
+            renderProfile(updatedUser);
+            showProfileMessage('Cập nhật thông tin thành công!', 'success');
+
+        } catch (error) {
+            console.error(error);
+
+            localStorage.setItem('email', email);
+            localStorage.setItem('phone', phone);
+            localStorage.setItem('dateOfBirth', dateOfBirth || '');
+
+            renderProfile({
+                username: getValueFromStorage('username', 'user'),
+                email: email,
+                phone: phone,
+                dateOfBirth: dateOfBirth
+            });
+
+            showProfileMessage('Đã lưu tạm trên trình duyệt. Kiểm tra lại API cập nhật profile nếu muốn lưu database.', 'error');
+        }
+    }
+
+
+    function logoutAccount() {
+        if (!confirm('Bạn có chắc muốn đăng xuất không?')) {
+            return;
+        }
+
+        localStorage.removeItem('jwtToken');
+        localStorage.removeItem('token');
+        localStorage.removeItem('userId');
+        localStorage.removeItem('username');
+        localStorage.removeItem('email');
+        localStorage.removeItem('phone');
+        localStorage.removeItem('dateOfBirth');
+        localStorage.removeItem('role');
+        localStorage.removeItem('currentUser');
+
+        window.location.href = '/login';
+    }
+
+    document.addEventListener('DOMContentLoaded', loadProfile);
+</script>
+
+</body>
+</html>
